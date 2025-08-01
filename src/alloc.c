@@ -12,6 +12,7 @@ terms of the MIT license. A copy of the license can be found in the file
 #include "mimalloc/internal.h"
 #include "mimalloc/atomic.h"
 #include "mimalloc/prim.h"   // _mi_prim_thread_id()
+#include "mimalloc/probes.h"
 
 #include <string.h>      // memset, strlen (for mi_strdup)
 #include <stdlib.h>      // malloc, abort
@@ -202,7 +203,9 @@ mi_decl_nodiscard extern inline mi_decl_restrict void* mi_heap_malloc(mi_heap_t*
 }
 
 mi_decl_nodiscard extern inline mi_decl_restrict void* mi_malloc(size_t size) mi_attr_noexcept {
-  return mi_heap_malloc(mi_prim_get_default_heap(), size);
+  void* p = mi_heap_malloc(mi_prim_get_default_heap(), size);
+  MI_PROBE2(MI_PROBES_PROVIDER, mi_malloc, size, p);
+  return p;
 }
 
 // zero initialized small block
@@ -226,7 +229,9 @@ mi_decl_nodiscard extern inline mi_decl_restrict void* mi_heap_calloc(mi_heap_t*
 }
 
 mi_decl_nodiscard mi_decl_restrict void* mi_calloc(size_t count, size_t size) mi_attr_noexcept {
-  return mi_heap_calloc(mi_prim_get_default_heap(),count,size);
+  void* p = mi_heap_calloc(mi_prim_get_default_heap(),count,size);
+  MI_PROBE3(MI_PROBES_PROVIDER, mi_calloc, count, size, p);
+  return p;
 }
 
 // Uninitialized `calloc`
@@ -316,7 +321,9 @@ mi_decl_nodiscard void* mi_heap_recalloc(mi_heap_t* heap, void* p, size_t count,
 
 
 mi_decl_nodiscard void* mi_realloc(void* p, size_t newsize) mi_attr_noexcept {
-  return mi_heap_realloc(mi_prim_get_default_heap(),p,newsize);
+  void* r = mi_heap_realloc(mi_prim_get_default_heap(),p,newsize);
+  MI_PROBE3(MI_PROBES_PROVIDER, mi_realloc, p, newsize, r);
+  return r;
 }
 
 mi_decl_nodiscard void* mi_reallocn(void* p, size_t count, size_t size) mi_attr_noexcept {
